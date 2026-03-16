@@ -3,8 +3,11 @@ E-Stat MCP Server
 """
 import os
 import httpx
-from typing import Optional, Dict, Any
+from typing import Optional
+from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
+
+load_dotenv()
 
 mcp_server = FastMCP("EStatServer")
 E_STAT_API_BASE_URL = "https://api.e-stat.go.jp/rest/3.0/app/"
@@ -160,7 +163,7 @@ async def get_specific_e_stat_data(
 
 @mcp_server.tool()
 async def get_e_stat_ref_dataset(
-        data_set_id: str,
+        data_set_id: Optional[str] = None,
     ) -> str:
     """
     Retrieves the reference dataset from the E-Stat API.
@@ -169,7 +172,8 @@ async def get_e_stat_ref_dataset(
     データセットIDが指定されていない場合は、利用者が使用できるデータセットの一覧が参照可能です。
 
     Args:
-        data_set_id (str): The ID of the dataset to retrieve(データセットID).
+        data_set_id (str | None): The ID of the dataset to retrieve(データセットID).
+            If omitted, returns the list of available datasets.
 
     Returns:
         str: The response text from the E-Stat API.
@@ -177,6 +181,8 @@ async def get_e_stat_ref_dataset(
     url = (
         f"{E_STAT_API_BASE_URL}refDataset?appId={E_STAT_APP_ID}"
     )
+    if data_set_id:
+        url += f"&dataSetId={data_set_id}"
     return await make_e_stat_request(url)
 
 
@@ -228,9 +234,8 @@ async def get_e_stat_data_catalog(
     return await make_e_stat_request(url)
 
 def main() -> None:
-    print("Starting Oura MCP server!")
+    print("Starting e-Stat MCP server!")
     mcp_server.run(transport="stdio")
 
 if __name__ == "__main__":
     main()
-
